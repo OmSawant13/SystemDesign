@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ride Booking</title>
+<style>
+  body {
+    margin: 0;
+    background: #0d0d0d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+  .card {
+    background: #1a1a2e;
+    border-radius: 20px;
+    padding: 48px 64px;
+    text-align: center;
+    border: 1px solid #2a2a4a;
+  }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  p { color: #888; margin-bottom: 32px; }
+  button {
+    background: linear-gradient(135deg, #6c63ff, #00d4ff);
+    color: white;
+    border: none;
+    padding: 18px 56px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  button:hover { transform: scale(1.05); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  #status { margin-top: 24px; font-size: 15px; color: #00ff88; min-height: 24px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🚕 Book a Ride</h1>
+  <p>Mumbai, India — Nearest driver will be matched</p>
+  <button id="btn" onclick="book()">⚡ BOOK RIDE NOW</button>
+  <div id="status"></div>
+</div>
+
+<script>
+  function book() {
+    const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
+    btn.disabled = true;
+    btn.textContent = 'Searching...';
+    status.textContent = '🔍 Finding nearest driver... (Watch the terminal!)';
+
+    fetch('/book', { method: 'POST' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.driver) {
+          status.textContent = `✅ Booked! Driver: ${data.driver} | ${data.dist} km away | ${data.latency} ms`;
+          btn.textContent = '⚡ BOOK AGAIN';
+        } else {
+          status.textContent = '❌ No drivers found. Try again.';
+          btn.textContent = '⚡ BOOK RIDE NOW';
+        }
+        btn.disabled = false;
+      })
+      .catch(() => {
+        status.textContent = '❌ Server error.';
+        btn.disabled = false;
+        btn.textContent = '⚡ BOOK RIDE NOW';
+      });
+  }
+</script>
+</body>
+</html>
